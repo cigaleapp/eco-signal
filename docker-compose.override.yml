@@ -73,13 +73,13 @@ services:
         - path: ./backend/uv.lock
           action: rebuild
     volumes:
-      - app-media-data:/app/sounds
+      - app-media-cache-backend:/app/sounds
       - birdnet-model-data:/models/birdnet:ro
       - insects-model-data:/models/insects:ro
       - ./data:/app/data # Mount raw geo data files for one-time import
 
   worker:
-    restart: "on-failure:3"
+    restart: "always"
     pull_policy: never
     image: ecosignal-backend-dev:local
     environment:
@@ -92,21 +92,21 @@ services:
     develop:
       watch:
         - path: ./backend/app
-          action: sync
+          action: sync+restart
           target: /app/app
           ignore:
             - "**/.DS_Store"
             - "**/__pycache__"
             - "**/*.pyc"
         - path: ./backend/scripts
-          action: sync
+          action: sync+restart
           target: /app/scripts
           ignore:
             - "**/.DS_Store"
             - "**/__pycache__"
             - "**/*.pyc"
     volumes:
-      - app-media-data:/app/sounds
+      - app-media-cache-worker:/app/sounds
       - birdnet-model-data:/models/birdnet
       - insects-model-data:/models/insects
 
@@ -142,5 +142,7 @@ services:
             - "**/.DS_Store"
 
 volumes:
+  app-media-cache-backend:
+  app-media-cache-worker:
   birdnet-model-data:
   insects-model-data:
